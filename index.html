@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'none'" />
+  <title>Companion</title>
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+<div id="app" class="mode-chill">
+
+  <header class="titlebar">
+    <span class="title">Companion</span>
+    <div class="winbtns">
+      <button id="headerSettingsBtn" class="nodrag" title="Appearance and settings" aria-label="Appearance and settings">⚙</button>
+      <button id="pinBtn" class="nodrag" title="Always on top">Pin</button>
+      <button id="minBtn" class="nodrag" title="Minimize">–</button>
+      <button id="closeBtn" class="nodrag" title="Close">×</button>
+    </div>
+  </header>
+
+  <section class="stage">
+    <div id="bubble" class="bubble hidden"></div>
+    <div id="pet" class="pet" title="Click me!"></div>
+    <div id="petName" class="pet-name"></div>
+  </section>
+
+  <div class="modes">
+    <button data-mode="focus">Focus</button>
+    <button data-mode="chill">Chill</button>
+    <button data-mode="play">Play</button>
+    <button data-mode="work">Work</button>
+  </div>
+
+  <div class="switches">
+    <label><input type="checkbox" id="swBounce" checked /> Bounce</label>
+    <label><input type="checkbox" id="swBubbles" checked /> Speech</label>
+    <label><input type="checkbox" id="swAlerts" checked /> Alerts</label>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="pet" class="active">Home</button>
+    <button data-tab="collection">Collection</button>
+    <button data-tab="inventory">Inventory</button>
+    <button id="settingsBtn" title="Appearance and app settings">⚙ Settings</button>
+    <button data-tab="music">Music</button>
+    <button data-tab="tasks">Tasks</button>
+    <button data-tab="notes">Notes</button>
+    <button data-tab="timers">Timers</button>
+    <button data-tab="games">Games</button>
+  </nav>
+
+  <main>
+    <!-- PET -->
+    <section id="tab-pet" class="tab active">
+      <h3 id="homeGreeting">Your companions</h3>
+      <div id="homeStats" class="home-stats"></div>
+      <div class="row pet-actions">
+        <button data-care="feed">🍓 Feed</button><button data-care="play">🎾 Play</button><button data-care="pet">♡ Pet</button><button data-care="sleep">☾ Sleep</button>
+      </div>
+      <h3>Choose your companion</h3>
+      <div id="petGrid" class="pet-grid"></div>
+      <p class="muted" id="dexCount"></p>
+    </section>
+
+    <section id="tab-collection" class="tab"><h3>Pokémon collection</h3><p class="muted">Select who lives on your desktop. Add your own sprites in assets/pokemon/.</p><div id="collectionGrid" class="collection-grid"></div></section>
+    <section id="tab-inventory" class="tab"><h3>Bag</h3><p class="muted">Items are stored locally and can be used on your selected companion.</p><div id="inventoryList" class="inventory-list"></div></section>
+    <!-- MUSIC -->
+    <section id="tab-music" class="tab">
+      <div class="row">
+        <input id="ytInput" placeholder="YouTube link or video ID" />
+        <input id="ytTitle" placeholder="Song title (fills from YouTube)" />
+      </div>
+      <div class="row">
+        <button id="ytAdd">Add song</button>
+      </div>
+      <div id="player" class="player"></div>
+      <div class="row">
+        <button id="ytPrev">◀ Prev</button>
+        <button id="ytNext">Next ▶</button>
+        <button id="ytRemove">Remove</button>
+      </div>
+      <p class="muted"><a id="ytOpen" href="#">Play selected in Chrome</a> · Enable YouTube Autoplay in Chrome for recommendations after the video.</p>
+      <ul id="ytList" class="list"></ul>
+    </section>
+
+    <!-- TASKS -->
+    <section id="tab-tasks" class="tab">
+      <div class="row">
+        <input id="taskInput" placeholder="New task" />
+      </div>
+      <div class="row">
+        <input id="taskTime" type="datetime-local" title="Optional reminder time" />
+        <button id="taskAdd">Add</button>
+      </div>
+      <ul id="taskList" class="list"></ul>
+    </section>
+
+    <!-- NOTES -->
+    <section id="tab-notes" class="tab">
+      <div class="row">
+        <input id="noteTitle" placeholder="Note title" />
+        <button id="noteNew">New</button>
+        <button id="noteDelete">Delete</button>
+      </div>
+      <textarea id="noteBody" rows="10" placeholder="Quick note..."></textarea>
+      <p class="muted" id="noteStatus"></p>
+      <ul id="noteList" class="list"></ul>
+    </section>
+
+    <!-- TIMERS -->
+    <section id="tab-timers" class="tab">
+      <div class="row">
+        <button data-min="5">5m</button>
+        <button data-min="15">15m</button>
+        <button data-min="25">25m</button>
+        <button data-min="50">50m</button>
+      </div>
+      <div class="row">
+        <input id="timerLabel" placeholder="Label" />
+        <input id="timerMin" type="number" min="1" max="600" value="10" />
+        <button id="timerAdd">Start</button>
+      </div>
+      <ul id="timerList" class="list"></ul>
+    </section>
+
+    <!-- GAMES -->
+    <section id="tab-games" class="tab">
+      <h3>Play a daily game</h3>
+      <p class="muted">Open your regular word games in your default browser.</p>
+      <div class="row game-shortcuts">
+        <button data-open-game="wordle">Wordle</button>
+        <button data-open-game="connections">Connections</button>
+      </div>
+      <div class="row subtabs">
+        <button data-game="fillmeasure" class="active">Fill &amp; Measure</button>
+      </div>
+      <div id="game-fillmeasure" class="game">
+        <div class="row subtabs measure-modes">
+          <button data-measure-mode="fill" class="active">Fill a shape</button>
+          <button data-measure-mode="measure">Measure a line</button>
+          <button data-measure-mode="split">Split a shape</button>
+        </div>
+        <p id="measurePrompt" class="measure-prompt"></p>
+        <canvas id="measureCanvas" width="480" height="230" aria-label="Interactive fill and measure game board"></canvas>
+        <div class="row measure-controls">
+          <label id="measureValueLabel" for="measureValue">Your amount</label>
+          <input id="measureValue" type="range" min="0" max="100" value="50" />
+        </div>
+        <div class="row">
+          <button id="measureCheck">Check accuracy</button>
+          <button id="measureNext">New challenge</button>
+        </div>
+        <p id="measureResult" class="measure-result" aria-live="polite"></p>
+        <p id="measureBest" class="muted small"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="settingsOverlay" class="settings-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <section class="settings-dialog">
+    <header class="settings-heading"><div><span class="eyebrow">YOUR DESKTOP COMPANION</span><h2 id="settingsTitle">Settings</h2></div><button id="settingsClose" class="settings-close" aria-label="Close settings">×</button></header>
+    <h3>Character appearance</h3>
+    <p class="muted">Choose a look for all three Pokémon. Your own sprites are available under “My assets.”</p>
+    <div class="sprite-style-grid">
+      <button class="sprite-style" data-sprite-style="animated"><span class="style-preview pixel-preview">GIF</span><b>Animated 2D</b><small>Black &amp; White pixel animation</small></button>
+      <button class="sprite-style" data-sprite-style="classic"><span class="style-preview pixel-preview">PIX</span><b>Classic 2D</b><small>Simple front sprite</small></button>
+      <button class="sprite-style" data-sprite-style="2.5d"><span class="style-preview depth-preview">✦</span><b>2.5D artwork</b><small>Smooth, shaded character art</small></button>
+      <button class="sprite-style" data-sprite-style="custom"><span class="style-preview custom-preview">＋</span><b>My assets</b><small>Use files in assets/pokemon</small></button>
+    </div>
+    <div class="settings-list">
+      <label><span>Always on top</span><input id="settingPin" type="checkbox"></label>
+      <label><span>Start on login</span><input id="settingLogin" type="checkbox"></label>
+      <label><span>Animation quality</span><select id="settingQuality"><option value="low">Low</option><option value="balanced">Balanced</option><option value="high">High</option></select></label>
+      <label><span>Movement speed</span><input id="settingSpeed" type="range" min="0.5" max="2" step="0.1"></label>
+      <label><span>Character scale</span><input id="settingScale" type="range" min="0.6" max="1.5" step="0.05"></label>
+      <label><span>Sounds</span><input id="settingSound" type="checkbox"></label>
+    </div>
+    <p class="settings-footnote">Sprite variants load from PokéAPI when online. Local files are used in My assets mode.</p>
+  </section>
+</div>
+
+<script src="src/store.js"></script>
+<script src="src/creatures.js"></script>
+<script src="src/pet-system.js"></script>
+<script src="src/companion.js"></script>
+<script src="src/tasks.js"></script>
+<script src="src/music.js"></script>
+<script src="src/games.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

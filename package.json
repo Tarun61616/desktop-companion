@@ -1,0 +1,15 @@
+{
+  "name": "desktop-companion",
+  "version": "0.1.0",
+  "description": "A desktop creature companion with music, tasks, notes, timers, reminders and mini games",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "sprites:download": "bash scripts/download-pokemon-sprites.sh"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0"
+  }
+}

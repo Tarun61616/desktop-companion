@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.nuvai/active-context.yaml
+.nuvai/active-prompts/
+.nuvai/debug/
+.nuvai/bug-rc/
+.nuvai/agent-progress/
+.nuvai/issues.jsonl
+.nuvai/discussions.jsonl
+.nuvai/local/
+.nuvai/reviews/
+.nuvai/reports
+.nuvai/audits

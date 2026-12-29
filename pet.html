@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://raw.githubusercontent.com; connect-src 'none'" />
+  <title>Companion Pet</title>
+  <link rel="stylesheet" href="src/pet.css" />
+</head>
+<body>
+  <div id="pet" class="pet" title="Drag me. Click me for a reaction."><img id="assetSprite" class="asset-sprite hidden" alt="" /></div>
+  <div id="petBubble" class="bubble hidden"></div>
+  <nav class="pet-toolbar" aria-label="Companion shortcuts">
+    <button type="button" data-open="music" title="YouTube music and video" aria-label="Open YouTube music and video"><span>▶</span><small>YT</small></button>
+    <button type="button" data-open="tasks" title="Quick to-do list" aria-label="Open quick to-do list"><span>☑</span><small>To-do</small></button>
+    <button type="button" data-open="settings" title="Settings" aria-label="Open settings"><span>⚙</span><small>Settings</small></button>
+  </nav>
+
+  <script src="src/store.js"></script>
+  <script src="src/creatures.js"></script>
+  <script src="src/pet-system.js"></script>
+  <script src="src/pet.js"></script>
+</body>
+</html>
