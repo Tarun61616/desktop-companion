@@ -13,7 +13,8 @@ const TYPE_COLORS = {
 };
 
 function creatureById(id) {
-  return CREATURES.find((c) => c.id === id) || CREATURES[0];
+  const made = typeof CustomPets !== 'undefined' && CustomPets.get(id);
+  return CREATURES.find((c) => c.id === id) || made || CREATURES[0];
 }
 
 function tailSVG(c) {

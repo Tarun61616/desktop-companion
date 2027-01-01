@@ -44,6 +44,7 @@ pinBtn.addEventListener('click', () => {
 });
 
 Companion.init();
+Create.init();
 Tasks.init();
 Music.init();
 Games.init();

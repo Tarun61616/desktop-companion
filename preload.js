@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('windowControls', {
   onPanelRoute: (callback) => ipcRenderer.on('panel:route', (_event, route) => callback(route)),
   openYouTube: (videoId, mode = 'video') => ipcRenderer.send('youtube:open', videoId, mode),
   getYouTubeTitle: (videoId) => ipcRenderer.invoke('youtube:title', videoId),
+  openAIChat: (name) => ipcRenderer.send('ai:open', name),
   openDailyGame: (game) => ipcRenderer.send('games:open-daily', game),
 });
 

@@ -20,6 +20,9 @@
     bubbleTimer = setTimeout(() => bubble.classList.add('hidden'), ms);
   }
 
+  // A slow sprite search may finish after switching to a made character, which is always drawn
+  function showAsset(found) { petEl.classList.toggle('using-asset', found && !selected().custom); }
+
   async function render() {
     const pokemon = selected();
     const sleeping = PetSystem.stats().sleeping;
@@ -37,7 +40,8 @@
     if (!changed) return;
     petEl.dataset.character = pokemon.id;
     petEl.dataset.sleeping = String(sleeping);
-    petEl.innerHTML = `<img id="assetSprite" class="asset-sprite hidden" alt="" />
+    if (pokemon.custom) petEl.dataset.action = pokemon.custom.action; else delete petEl.dataset.action;
+    petEl.innerHTML = pokemon.custom ? customMarkup(pokemon.custom) : `<img id="assetSprite" class="asset-sprite hidden" alt="" />
       <div class="asset-placeholder" id="assetPlaceholder"><span>✦</span><small>Looking for ${pokemon.name} sprites…</small></div>
       <div class="water-spray" aria-hidden="true"><svg viewBox="0 0 110 72">
         <defs><linearGradient id="waterBody" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#efffff"/><stop offset=".3" stop-color="#8cecff"/><stop offset=".72" stop-color="#30bceF"/><stop offset="1" stop-color="#27a9e6" stop-opacity=".72"/></linearGradient></defs>
@@ -53,8 +57,15 @@
     petEl.dataset.state = state;
     petEl.classList.toggle('toolbar-open', false);
     const found = await AssetEngine.load(pokemon.id, state);
-    petEl.classList.toggle('using-asset', found);
+    showAsset(found);
   }
+
+  function customMarkup(character) {
+    const icon = EFFECT_ICONS[character.effect];
+    return `<img id="assetSprite" class="asset-sprite hidden" alt="" />${Character.svg(character)}${icon ? `<div class="pet-effect" aria-hidden="true"><i>${icon}</i><i>${icon}</i><i>${icon}</i></div>` : ''}`;
+  }
+
+  function speak(character) { say(character.sayings[Math.floor(Math.random() * character.sayings.length)]); }
 
   function transient(state, duration) {
     interactionUntil = Date.now() + duration;
@@ -68,7 +79,10 @@
     petEl.classList.remove('toolbar-open');
     if (doubleTap) PetSystem.care('pet');
     const pokemon = selected();
-    if (pokemon.id === 'totodile') {
+    if (pokemon.custom) {
+      if (!doubleTap) speak(pokemon.custom);
+      transient('act', 1150);
+    } else if (pokemon.id === 'totodile') {
       const state = Math.random() < 0.55 ? 'jump' : 'watergun';
       if (state === 'watergun') say('Water Gun!', 1100);
       transient(state, state === 'jump' ? 800 : 1150);
@@ -223,7 +237,7 @@
   window.addEventListener('pokemon-appearance', () => {
     petEl.dataset.spriteStyle = PetSystem.data.settings.spriteStyle;
     AssetEngine.load(selected().id, PetSystem.stateForAnimation || 'idle')
-      .then((found) => petEl.classList.toggle('using-asset', found));
+      .then(showAsset);
   });
   window.addEventListener('pokemon-animation', (event) => {
     if (petEl.dataset.state === event.detail) {
@@ -233,12 +247,11 @@
     petEl.dataset.state = event.detail;
     petEl.classList.toggle('sleeping', event.detail === 'sleep');
     AssetEngine.load(selected().id, event.detail)
-      .then((found) => petEl.classList.toggle('using-asset', found));
+      .then(showAsset);
   });
   window.addEventListener('storage', (event) => {
     if (event.key === 'dc:pokemon-save') {
-      const latest = Store.get('pokemon-save');
-      if (PetSystem.valid(latest)) PetSystem.data = latest;
+      PetSystem.adopt(Store.get('pokemon-save'));
       render();
     }
     if (event.key === 'dc:settings') render();
@@ -251,7 +264,13 @@
     moveTimer = setTimeout(async () => {
       if (!stats.sleeping && !press && Date.now() >= interactionUntil && !(pokemon.id === 'gastly' && !gastlyVisible)) {
         let dx, dy;
-        if (pokemon.movement === 'energetic') {
+        if (pokemon.custom) {
+          const floats = pokemon.custom.movement === 'float';
+          dx = (Math.random() - 0.5) * (floats ? 85 : 120);
+          dy = (Math.random() - 0.5) * (floats ? 105 : 40);
+          if (Math.random() < 0.3) { transient('act', 1150); if (Math.random() < 0.4) speak(pokemon.custom); }
+          else transient('move', 900);
+        } else if (pokemon.movement === 'energetic') {
           dx = (Math.random() - 0.5) * 125;
           dy = (Math.random() - 0.5) * 55;
           const roll = Math.random();

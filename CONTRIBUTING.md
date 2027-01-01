@@ -25,6 +25,8 @@ npm start
 - `main.js`, `preload.js`, `autostart.js`: windows, tray, and what the pages may ask the system to do
 - `pet.html`, `src/pet.js`: the floating pet
 - `index.html`, `src/app.js` and the other `src` files: the dashboard
+- `src/character.js`: checks a character's JSON, draws it, and writes the prompt. To add an option such as a new hat, add it to `CHARACTER_OPTIONS` and draw it in `svg`; the prompt updates itself
+- `src/custom-pets.js`, `src/create.js`: saving made characters, and the Create tab
 - `src/pet-system.js`: pet care, saves and sprite loading, shared by both windows
 
 ## Artwork

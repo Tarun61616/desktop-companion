@@ -18,6 +18,16 @@ For other Linux distributions there is an `.AppImage`: allow it to run as a prog
 
 Right-click the companion to reveal its YT, To-do, and Settings shortcuts; the Settings shortcut opens the dashboard. Use the tray menu to show or hide the pet, open the panel, or quit. Drag the character to reposition it. Linux window manager and compositor behavior affects transparency and always-on-top support.
 
+## Make your own pet
+
+Open the **Create** tab to turn any picture into a pet:
+
+1. Press **Copy prompt**.
+2. Paste it into ChatGPT or Gemini (or another AI chat that accepts pictures), add your picture and send.
+3. Paste the JSON it replies with, or open it as a file. Check the preview, then press **Add to my pets**.
+
+The app draws the pet from that description, so your picture never goes into the app. Made characters eat, sleep, level up and do their own move like the other pets. You can keep up to 12, and **Copy JSON** lets you share one. There are two to try in [`examples/`](examples).
+
 ## Run from source
 
 You need Node.js 20 or newer and a graphical desktop.

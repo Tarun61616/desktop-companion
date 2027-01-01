@@ -206,6 +206,10 @@ app.whenReady().then(() => {
       return null;
     }
   });
+  ipcMain.on('ai:open', (_e, name) => {
+    const chats = { chatgpt: 'https://chatgpt.com/', gemini: 'https://gemini.google.com/app' };
+    if (typeof name === 'string' && Object.hasOwn(chats, name)) shell.openExternal(chats[name]);
+  });
   ipcMain.on('games:open-daily', (_e, game) => {
     const urls = {
       wordle: 'https://www.nytimes.com/games/wordle/index.html',

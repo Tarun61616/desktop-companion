@@ -35,7 +35,7 @@ const Companion = {
     window.addEventListener('pokemon-appearance', () => {
       const pet = document.getElementById('pet');
       pet.dataset.spriteStyle = PetSystem.data.settings.spriteStyle;
-      AssetEngine.load(PetSystem.current().id, 'idle').then(found => pet.classList.toggle('using-asset', found));
+      AssetEngine.load(PetSystem.current().id, 'idle').then(found => pet.classList.toggle('using-asset', found && !PetSystem.current().custom));
     });
     this.renderPicker();
     this.applyAll();
@@ -123,9 +123,9 @@ const Companion = {
       b.classList.toggle('active', b.dataset.mode === this.settings.mode);
     });
 
-    document.getElementById('pet').innerHTML = '<img id="assetSprite" class="asset-sprite hidden" alt="" /><div class="asset-placeholder" id="assetPlaceholder"><span>✦</span><small>Loading character sprite…</small></div>';
+    document.getElementById('pet').innerHTML = c.custom ? '<img id="assetSprite" class="asset-sprite hidden" alt="" />' + Character.svg(c.custom) : '<img id="assetSprite" class="asset-sprite hidden" alt="" /><div class="asset-placeholder" id="assetPlaceholder"><span>✦</span><small>Loading character sprite…</small></div>';
     document.getElementById('pet').dataset.spriteStyle = PetSystem.data.settings.spriteStyle || 'animated';
-    AssetEngine.load(c.id, 'idle').then(found => document.getElementById('pet').classList.toggle('using-asset', found));
+    AssetEngine.load(c.id, 'idle').then(found => document.getElementById('pet').classList.toggle('using-asset', found && !PetSystem.current().custom));
     document.getElementById('petName').textContent = `${c.name} · ${c.type}`;
 
     if (!this.settings.bubbles) this.hideBubble();
@@ -147,14 +147,19 @@ const Companion = {
   renderPicker() {
     const grid = document.getElementById('petGrid');
     grid.innerHTML = '';
-    for (const c of CREATURES) {
+    for (const c of [...CREATURES, ...CustomPets.all()]) {
       const btn = document.createElement('button');
       btn.className = 'pet-card' + (c.id === this.settings.creature ? ' selected' : '');
-      btn.innerHTML = `<div class="pet-thumb asset-placeholder"><span>✦</span><small>Sprite not added</small></div>
-                       <div class="pet-label">${c.name}</div>
-                       <div class="pet-type" style="color:${TYPE_COLORS[c.type]}">${c.type}</div>`;
+      btn.innerHTML = `${c.custom ? `<div class="pet-thumb">${Character.svg(c.custom)}</div>` : '<div class="pet-thumb asset-placeholder"><span>✦</span><small>Sprite not added</small></div>'}
+                       <div class="pet-label">${escapeHTML(c.name)}</div>
+                       <div class="pet-type" style="color:${c.custom ? 'var(--muted)' : TYPE_COLORS[c.type]}">${escapeHTML(c.type)}</div>`;
       btn.addEventListener('click', () => this.setCreature(c.id));
       grid.appendChild(btn);
     }
+    const make = document.createElement('button');
+    make.className = 'pet-card';
+    make.innerHTML = '<div class="pet-thumb asset-placeholder"><span>＋</span></div><div class="pet-label">Make your own</div><div class="pet-type">From any picture</div>';
+    make.addEventListener('click', () => showTab('create'));
+    grid.appendChild(make);
   },
 };

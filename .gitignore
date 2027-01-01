@@ -11,3 +11,6 @@ dist/
 .nuvai/reviews/
 .nuvai/reports
 .nuvai/audits
+
+# Auto-added by Nuvai session-start-governance-check
+.DS_Store

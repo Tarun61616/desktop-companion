@@ -6,6 +6,7 @@
         content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'none'" />
   <title>Companion</title>
   <link rel="stylesheet" href="src/styles.css" />
+  <link rel="stylesheet" href="src/character.css" />
 </head>
 <body>
 <div id="app" class="mode-chill">
@@ -42,6 +43,7 @@
   <nav class="tabs">
     <button data-tab="pet" class="active">Home</button>
     <button data-tab="collection">Collection</button>
+    <button data-tab="create">Create</button>
     <button data-tab="inventory">Inventory</button>
     <button id="settingsBtn" title="Appearance and app settings">⚙ Settings</button>
     <button data-tab="music">Music</button>
@@ -65,6 +67,32 @@
     </section>
 
     <section id="tab-collection" class="tab"><h3>Pokémon collection</h3><p class="muted">Select who lives on your desktop. Add your own sprites in assets/pokemon/.</p><div id="collectionGrid" class="collection-grid"></div></section>
+    <!-- CREATE -->
+    <section id="tab-create" class="tab">
+      <h3>Make your own pet</h3>
+      <p class="muted">Turn any picture into a pet: your cat, a toy, a drawing or yourself.</p>
+      <div class="create-step">
+        <h4>1. Copy the prompt</h4>
+        <p class="muted small">It tells the AI how to describe your character.</p>
+        <button id="copyPrompt" class="primary">Copy prompt</button>
+        <details><summary>See the prompt</summary><textarea id="createPrompt" readonly aria-label="Prompt for ChatGPT or Gemini"></textarea></details>
+      </div>
+      <div class="create-step">
+        <h4>2. Send it with your picture</h4>
+        <p class="muted small">Open a chat, paste the prompt, add your picture and send. Your picture goes only to the chat you choose, never to this app.</p>
+        <div class="row"><button data-ai="chatgpt">Open ChatGPT</button><button data-ai="gemini">Open Gemini</button></div>
+      </div>
+      <div class="create-step">
+        <h4>3. Paste the reply</h4>
+        <p class="muted small">Copy the JSON it gives you, or open it if you saved it as a file.</p>
+        <textarea id="createJson" spellcheck="false" placeholder="Paste the JSON here" aria-label="Character JSON"></textarea>
+        <div class="row"><button id="createFileBtn">Open a JSON file</button><button id="createExample">Try an example</button><input id="createFile" type="file" accept=".json,.txt,application/json" hidden></div>
+        <p id="createError" class="create-error hidden" role="alert"></p>
+        <div id="createPreview" class="create-preview hidden"><div id="createArt"></div><div><label>Name<input id="createName" maxlength="18"></label><button id="createAdd" class="primary">Add to my pets</button></div></div>
+      </div>
+      <div id="createMine" class="hidden"><h3>Your characters</h3><ul id="createList" class="create-list"></ul></div>
+    </section>
+
     <section id="tab-inventory" class="tab"><h3>Bag</h3><p class="muted">Items are stored locally and can be used on your selected companion.</p><div id="inventoryList" class="inventory-list"></div></section>
     <!-- MUSIC -->
     <section id="tab-music" class="tab">
@@ -190,11 +218,14 @@
 
 <script src="src/store.js"></script>
 <script src="src/creatures.js"></script>
+<script src="src/character.js"></script>
+<script src="src/custom-pets.js"></script>
 <script src="src/pet-system.js"></script>
 <script src="src/companion.js"></script>
 <script src="src/tasks.js"></script>
 <script src="src/music.js"></script>
 <script src="src/games.js"></script>
+<script src="src/create.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>
