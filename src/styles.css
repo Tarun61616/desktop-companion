@@ -395,3 +395,10 @@ a { color: var(--accent); }
 .mem-back { font-size: 22px; color: var(--muted); }
 .mem-thumb { width: 100%; height: 100%; }
 .mem-thumb .sprite { width: 100%; height: 100%; }
+.settings-list small { display:block; margin-top:2px; color:var(--muted); font-size:11px; line-height:1.35; }
+.settings-list input.toggle { appearance:none; position:relative; width:42px; height:24px; margin:0; border-radius:12px; background:#4a4468; cursor:pointer; transition:background .15s; }
+.settings-list input.toggle::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:transform .15s; }
+.settings-list input.toggle:checked { background:var(--accent); }
+.settings-list input.toggle:checked::after { transform:translateX(18px); }
+.settings-list input.toggle:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+[data-care]:disabled { opacity:.45; cursor:not-allowed; }

@@ -231,3 +231,44 @@ test('the floating pet window provides the Companion that care messages need', (
   assert.ok(pet.indexOf('window.Companion = { say }') > 0);
   assert.ok(pet.indexOf('window.Companion = { say }') < pet.indexOf('PetSystem.init()'));
 });
+
+test('turning food and mood off stops needs dropping, and turning it on does not charge for the gap', () => {
+  const { system } = loadSystem();
+  system.init();
+  system.data.settings.needs = false;
+  system.save();
+  run(system, 120);
+  assert.equal(system.stats().hunger, 72);
+  assert.equal(system.stats().happiness, 72);
+  system.data.settings.needs = true;
+  system.save();
+  run(system, 60);
+  assert.ok(Math.abs(system.stats().hunger - 66) < 0.01);
+});
+
+test('turning sleep off wakes pets, stops naps and stops playing from tiring them', () => {
+  const { system } = loadSystem();
+  system.init();
+  Object.assign(system.stats(), { energy: 10, sleeping: true });
+  system.data.settings.sleep = false;
+  system.save();
+  run(system, 1);
+  assert.equal(system.stats().sleeping, false);
+  run(system, 300);
+  assert.equal(system.stats().sleeping, false);
+  system.care('sleep');
+  assert.equal(system.stats().sleeping, false);
+  system.care('play');
+  assert.equal(system.stats().energy, 10);
+});
+
+test('both care switches are on by default, including for older saves', () => {
+  const first = loadSystem();
+  first.system.init();
+  const old = structuredClone(first.values.get('pokemon-save'));
+  delete old.settings.needs;
+  delete old.settings.sleep;
+  const { system } = loadSystem(old);
+  system.init();
+  assert.equal(system.needsOn() && system.sleepOn(), true);
+});
