@@ -2,14 +2,54 @@
   "name": "desktop-companion",
   "version": "0.1.0",
   "description": "A desktop creature companion with music, tasks, notes, timers, reminders and mini games",
+  "author": {
+    "name": "Tarun",
+    "email": "Tarun61616@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/Tarun61616/desktop-companion",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tarun61616/desktop-companion.git"
+  },
+  "bugs": "https://github.com/Tarun61616/desktop-companion/issues",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "sprites:download": "bash scripts/download-pokemon-sprites.sh"
+    "sprites:download": "bash scripts/download-pokemon-sprites.sh",
+    "dist": "electron-builder --linux --publish never"
   },
-  "license": "MIT",
+  "build": {
+    "appId": "io.github.tarun61616.desktop-companion",
+    "files": [
+      "main.js",
+      "autostart.js",
+      "preload.js",
+      "index.html",
+      "pet.html",
+      "src/**/*",
+      "assets/**/*",
+      "!assets/pokemon/**/*.{gif,png}",
+      "LICENSE"
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Utility",
+      "synopsis": "A desktop pet with tasks, music and games",
+      "desktop": {
+        "Name": "Desktop Companion",
+        "StartupWMClass": "desktop-companion"
+      },
+      "icon": "build/icon.png"
+    },
+    "artifactName": "${name}-${version}-${arch}.${ext}"
+  },
   "devDependencies": {
-    "electron": "^33.0.0"
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
   }
 }

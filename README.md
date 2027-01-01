@@ -1,17 +1,35 @@
 # Desktop Companion
 
-An Electron desktop companion for Totodile, Gastly and Mew, with a transparent floating window and a separate local dashboard. No Pokémon artwork is bundled: the desktop window shows a neutral asset prompt until you add your own sprites.
+An Electron desktop companion for Totodile, Gastly and Mew, with a transparent floating window and a separate local dashboard. It is free and open source, and your data stays on your computer.
 
-## Run on Ubuntu
+## Install on Ubuntu
+
+Download the `.deb` from the [Releases page](https://github.com/Tarun61616/desktop-companion/releases), double-click it and choose Install. Or use a terminal:
+
+```sh
+sudo apt install ./desktop-companion-0.1.0-amd64.deb
+```
+
+Then open **Desktop Companion** from your apps menu. To open it every time you log in, turn on **Settings > Start on login**. To remove it, run `sudo apt remove desktop-companion`.
+
+For other Linux distributions there is an `.AppImage`: allow it to run as a program in its file properties, then double-click it. Some systems also need the `libfuse2` package.
+
+## Use it
+
+Right-click the companion to reveal its YT, To-do, and Settings shortcuts; the Settings shortcut opens the dashboard. Use the tray menu to show or hide the pet, open the panel, or quit. Drag the character to reposition it. Linux window manager and compositor behavior affects transparency and always-on-top support.
+
+## Run from source
+
+You need Node.js 20 or newer and a graphical desktop.
 
 ```sh
 npm install
-npm start
+npm start        # run the app
+npm test         # run the tests
+npm run dist     # build the .deb and .AppImage into dist/
 ```
 
-The app creates the companion window and system tray icon. Right-click the companion to reveal its YT, To-do, and Settings shortcuts; the Settings shortcut opens the dashboard. Use the tray menu to show or hide the pet, open the panel, or quit. Drag the character to reposition it. Linux window manager and compositor behavior affects transparency and always-on-top support.
-
-`npm test` runs the pet-data, care progression, save recovery, and asset structure tests. `npm start` requires a graphical desktop session. This repository currently has no packaging tool configured; `npm start` runs from source, and producing an AppImage/deb installer remains to be set up.
+To publish a version, update `version` in `package.json` and push a matching tag such as `v0.1.0`. GitHub Actions builds the installers and attaches them to a draft release for you to check and publish.
 
 ## Features
 
@@ -31,8 +49,16 @@ The app creates the companion window and system tray icon. Right-click the compa
 
 See [assets/pokemon/README.md](assets/pokemon/README.md). Run `npm run sprites:download` to cache the matching animated 2D sprites for all three characters, or add your own transparent images to their folders. The loader supports `animation.gif`, `sprite.gif`, `sprite.png`, and numbered frames such as `0001.png`, `0002.png`. When a state folder is empty, the loader keeps that character's idle sprite visible instead of switching to the placeholder. It also has an online sprite fallback if the local download has not been run.
 
-Each character has a `config.json` describing its identity, animation folders, movement profile, scale, speed and frame rate. The downloaded sprites share a pixel-art 2D style with gentle float motion and a soft shadow for depth. Numbered frames currently run at a modest fixed interval. Sprite-sheet cropping, audio playback, notification preferences, and a Linux installer are not implemented yet.
+Each character has a `config.json` describing its identity, animation folders, movement profile, scale, speed and frame rate. The downloaded sprites share a pixel-art 2D style with gentle float motion and a soft shadow for depth. Numbered frames currently run at a modest fixed interval. Sprite-sheet cropping, audio playback, and notification preferences are not implemented yet.
 
 ## Data and limitations
 
 Progress is stored in the Electron profile's localStorage, with the companion position stored in the app's user-data directory. No account or server is required. Linux transparency, tray support, login startup and always-on-top vary across desktop environments. Multi-monitor position recovery is implemented, but the app has not been visually exercised across different displays/compositors.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License and artwork
+
+The code is released under the [MIT License](LICENSE). The license does not cover Pokémon names or artwork, which belong to Nintendo, Creatures Inc. and GAME FREAK inc. This is an unofficial fan project and is not affiliated with or endorsed by them. The installers contain no Pokémon images; the app loads sprites from PokéAPI when online, or uses your own.

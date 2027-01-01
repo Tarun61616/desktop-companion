@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, screen, shell, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { setAutostart } = require('./autostart');
 
 let petWin = null;
 let panelWin = null;
@@ -160,7 +161,12 @@ app.whenReady().then(() => {
     winOf(e)?.setAlwaysOnTop(!!on);
     if (petWin && !petWin.isDestroyed()) petWin.setAlwaysOnTop(!!on, 'floating');
   });
-  ipcMain.on('win:login', (e, on) => app.setLoginItemSettings({ openAtLogin: !!on }));
+  ipcMain.on('win:login', (_e, on) => {
+    if (process.platform !== 'linux') { app.setLoginItemSettings({ openAtLogin: !!on }); return; }
+    // An AppImage runs from a temporary mount, so point at the file itself; from source, pass the project folder
+    const command = app.isPackaged ? [process.env.APPIMAGE || process.execPath] : [process.execPath, app.getAppPath()];
+    try { setAutostart(!!on, { configDir: app.getPath('appData'), command }); } catch { /* config folder may be read-only */ }
+  });
   ipcMain.handle('pet:position', () => petWin && !petWin.isDestroyed() ? petWin.getPosition() : [0, 0]);
   ipcMain.handle('cursor:position', () => screen.getCursorScreenPoint());
   ipcMain.on('win:min', (e) => winOf(e)?.minimize());
