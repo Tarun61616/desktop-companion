@@ -47,6 +47,8 @@
         <path class="water-splash" d="M96 29 l8 -12 M100 30 l10 -2 M98 34 l8 9 M93 29 l-2 -11" />
         <circle class="water-drop drop-a" cx="78" cy="13" r="3"/><circle class="water-drop drop-b" cx="86" cy="49" r="2.4"/><circle class="water-drop drop-c" cx="56" cy="14" r="2"/>
       </svg></div>`;
+    // The other window may have woken the pet, so don't keep a leftover sleep pose
+    if (!sleeping && PetSystem.stateForAnimation === 'sleep') PetSystem.stateForAnimation = 'idle';
     const state = sleeping ? 'sleep' : (PetSystem.stateForAnimation || 'idle');
     petEl.dataset.state = state;
     petEl.classList.toggle('toolbar-open', false);
@@ -285,6 +287,8 @@
     }, 3500 + Math.random() * 7500);
   }
 
+  // Care messages go through Companion, which only the dashboard loads; here they use this window's bubble
+  window.Companion = { say };
   PetSystem.init();
   render();
   wander();

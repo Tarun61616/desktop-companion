@@ -131,3 +131,103 @@ test('Fill & Measure includes randomized shape fill, line directions, and saved 
   assert.match(games, /between/);
   assert.match(games, /fill-measure-best/);
 });
+
+const MIN = 60000;
+// Advances the running app one minute at a time
+function run(system, minutes) {
+  for (let i = 0; i < minutes; i++) system.tick(system.data.lastTick + MIN);
+}
+
+test('a sleeping pet regains energy, then wakes by itself', () => {
+  const { system, values } = loadSystem();
+  system.init();
+  const s = () => system.stats();
+  Object.assign(s(), { energy: 60, sleeping: true, sleepSince: system.data.lastTick });
+  system.save();
+  system.stateForAnimation = 'sleep';
+  run(system, 19);
+  assert.equal(s().sleeping, true);
+  run(system, 1);
+  assert.equal(s().energy, 100);
+  assert.equal(s().sleeping, false);
+  assert.equal(system.stateForAnimation, 'idle');
+  assert.match(system.data.activity[0].text, /woke up/);
+  assert.equal(values.get('pokemon-save').pets.totodile.sleeping, false);
+});
+
+test('a nap started at full energy still lasts ten minutes', () => {
+  const { system } = loadSystem();
+  system.init();
+  Object.assign(system.stats(), { energy: 100, sleeping: true, sleepSince: system.data.lastTick });
+  system.save();
+  run(system, 9);
+  assert.equal(system.stats().sleeping, true);
+  run(system, 1);
+  assert.equal(system.stats().sleeping, false);
+});
+
+test('hunger and happiness drop while the app runs, slower asleep, and stop at a floor', () => {
+  const { system } = loadSystem();
+  system.init();
+  Object.assign(system.data.pets.mew, { energy: 0, sleeping: true, sleepSince: system.data.lastTick });
+  system.save();
+  run(system, 30);
+  assert.ok(Math.abs(system.stats('totodile').hunger - 69) < 0.01);
+  assert.ok(Math.abs(system.stats('totodile').happiness - 70) < 0.01);
+  assert.ok(Math.abs(system.stats('mew').hunger - 70.5) < 0.01);
+  run(system, 60 * 30);
+  assert.equal(system.stats('totodile').hunger, 10);
+  assert.equal(system.stats('totodile').happiness, 10);
+});
+
+test('two open windows do not make needs drop twice as fast', () => {
+  const a = loadSystem();
+  a.system.init();
+  const start = a.system.data.lastTick;
+  const b = loadSystem(a.values.get('pokemon-save'));
+  b.system.init();
+  // Share one store, as localStorage does; the second window ticks 30 seconds after the first
+  const link = (from, to) => to.values.set('pokemon-save', structuredClone(from.values.get('pokemon-save')));
+  for (let i = 1; i <= 60; i++) {
+    a.system.tick(start + i * MIN); link(a, b);
+    b.system.tick(start + i * MIN + 30000); link(b, a);
+  }
+  assert.ok(Math.abs(b.system.stats().hunger - 66) < 0.1);
+});
+
+test('time away is gentle, capped, counted once, and lets a sleeping pet wake', () => {
+  const first = loadSystem();
+  first.system.init();
+  const saved = structuredClone(first.values.get('pokemon-save'));
+  saved.lastTick -= 72 * 60 * MIN;
+  Object.assign(saved.pets.mew, { energy: 20, sleeping: true, hunger: 15 });
+  const { system, values } = loadSystem(saved);
+  system.init();
+  assert.ok(Math.abs(system.stats('totodile').hunger - (72 - 9.6)) < 0.01);
+  assert.ok(Math.abs(system.stats('totodile').happiness - (72 - 8)) < 0.01);
+  assert.equal(system.stats('mew').hunger, 15, 'an already hungry pet is not changed');
+  assert.equal(system.stats('mew').sleeping, false);
+  const again = loadSystem(values.get('pokemon-save'));
+  again.system.init();
+  assert.equal(again.system.stats('totodile').hunger, system.stats('totodile').hunger);
+});
+
+test('saves from before the shared clock still load', () => {
+  const first = loadSystem();
+  first.system.init();
+  const old = structuredClone(first.values.get('pokemon-save'));
+  delete old.lastTick;
+  for (const p of Object.values(old.pets)) p.lastInteraction -= 60 * MIN;
+  const { system } = loadSystem(old);
+  system.init();
+  assert.ok(Math.abs(system.stats().hunger - 70.8) < 0.01);
+  assert.ok(system.data.lastTick > 0);
+});
+
+test('the floating pet window provides the Companion that care messages need', () => {
+  const html = fs.readFileSync('pet.html', 'utf8');
+  const pet = fs.readFileSync('src/pet.js', 'utf8');
+  assert.doesNotMatch(html, /src\/companion\.js/);
+  assert.ok(pet.indexOf('window.Companion = { say }') > 0);
+  assert.ok(pet.indexOf('window.Companion = { say }') < pet.indexOf('PetSystem.init()'));
+});

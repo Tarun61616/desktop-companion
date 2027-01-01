@@ -20,7 +20,7 @@ The app creates the companion window and system tray icon. Right-click the compa
 - The YT shortcut opens the saved track list; choose a track, start a YouTube Mix, or shuffle to a random saved track. Playback opens in the default browser, and YouTube Autoplay controls recommendations after a normal video.
 - Independent Totodile walking/jumping, Gastly floating/drifting, and Mew floating/play/follow behavior.
 - Signature actions: Totodile jumps and sprays water droplets, Mew spins in a small orbit, and Gastly fades away and reappears.
-- Local care data for hunger, happiness, energy, experience, levels, friendship, sleep, and activity; care changes gradually and time-away decay is capped.
+- Local care data for hunger, happiness, energy, experience, levels, friendship, sleep, and activity; care changes gradually and time-away decay is capped. While the app is running, hunger drops about 6% and happiness about 4% an hour (half that while asleep). A sleeping pet wakes by itself once its energy is full.
 - Food, toys, collectibles, dashboard, character selection, settings, and saved inventory.
 - Settings popup with Animated 2D, Classic 2D, 2.5D artwork, and local asset appearance choices.
 - Existing music, tasks/reminders, notes, timers, and mini-games remain available.
